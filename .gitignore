@@ -446,3 +446,4 @@ obj/*.*
 /Common/Security/Common.Security/obj
 /Common/Security/Common.Security/obj/
 /Common/Security/Common.Security/obj/*.*
+appsettings.Development.json
