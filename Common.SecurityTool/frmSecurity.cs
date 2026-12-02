@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using System.Reflection;
 using System.Windows.Forms;
 using Common.Security;
@@ -10,6 +10,7 @@ namespace Common.SecurityTool
     {
         private readonly IConfiguration configuration;
         private SecurityBase security;
+        private bool isBindingExtension = false;
         public frmSecurity()
         {
             InitializeComponent();
@@ -22,16 +23,17 @@ namespace Common.SecurityTool
         private void cmbAlgorithm_SelectedIndexChanged(object sender, EventArgs e)
         {
             this.setKey_IV_Value(this.cmbAlgorithm.SelectedValue!.ToString());
+            this.bindExtension(this.cmbAlgorithm.SelectedValue.ToString());
             switch(this.cmbAlgorithm.SelectedValue.ToString())
             {
                 case "MD5":
-                    this.lblMsg.Text = "MD5 ºtºâªkµLªk¤Ï¸Ñ±K¡I";
+                    this.lblMsg.Text = "MD5 æ¼”ç®—æ³•ç„¡æ³•åè§£å¯†ï¼";
                     break;
                 case "DES":
-                    this.lblMsg.Text = "¥[±Kª÷Æ_KEY(8­Ó¦r¤¸) ¡Aªì©l¤Æ¦V¶qIV(8­Ó¦r¤¸)\n¦pªG¨S«ü©wIV­È¡A¨úKEY ·íIV¡I";
+                    this.lblMsg.Text = "åŠ å¯†é‡‘é‘°KEY(8å€‹å­—å…ƒ) ï¼Œåˆå§‹åŒ–å‘é‡IV(8å€‹å­—å…ƒ)\nå¦‚æœæ²’æŒ‡å®šIVå€¼ï¼Œå–KEY ç•¶IVï¼";
                     break;
                 case "AES":
-                    this.lblMsg.Text = $"¥[±Kª÷Æ_KEY(32­Ó¦r¤¸) ¡Aªì©l¤Æ¦V¶qIV(16­Ó¦r¤¸)\n¦pªG¨S«ü©wIV­È¡A¨úKEY «e16½X·íIV¡I";
+                    this.lblMsg.Text = $"åŠ å¯†é‡‘é‘°KEY(32å€‹å­—å…ƒ) ï¼Œåˆå§‹åŒ–å‘é‡IV(16å€‹å­—å…ƒ)\nå¦‚æœæ²’æŒ‡å®šIVå€¼ï¼Œå–KEY å‰16ç¢¼ç•¶IVï¼";
                     break;
                 case "Base64":
                 default:
@@ -54,11 +56,56 @@ namespace Common.SecurityTool
             this.txtIV.Text = this.configuration.GetSection($"{ddl}Settings")["IV"];
         }
 
+        /// <summary>
+        /// ä¾æ¼”ç®—æ³•è®€å– {ddl}Settings:ExtensionSettingsï¼Œæœ‰è³‡æ–™æ‰é¡¯ç¤ºæ“´å……è¨­å®šä¸‹æ‹‰é¸å–®
+        /// </summary>
+        private void bindExtension(string ddl)
+        {
+            List<string> list = this.configuration.GetSection($"{ddl}Settings:ExtensionSettings")
+                .GetChildren().Select(x => x.Key).ToList();
+
+            this.isBindingExtension = true;
+            try
+            {
+                if(list.Count > 0)
+                {
+                    list.Insert(0, "è«‹é¸æ“‡...");
+                    this.cmbExtension.DataSource = list;
+                    this.cmbExtension.SelectedIndex = 0;
+                    this.cmbExtension.Visible = true;
+                }
+                else
+                {
+                    this.cmbExtension.DataSource = null;
+                    this.cmbExtension.Visible = false;
+                }
+            }
+            finally
+            {
+                this.isBindingExtension = false;
+            }
+        }
+
+        private void cmbExtension_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if(this.isBindingExtension || this.cmbAlgorithm.SelectedValue == null)
+                return;
+
+            string ddl = this.cmbAlgorithm.SelectedValue.ToString();
+            IConfigurationSection section = this.cmbExtension.SelectedIndex <= 0
+                ? this.configuration.GetSection($"{ddl}Settings")                                                  // è«‹é¸æ“‡... â†’ å›åˆ°é è¨­å€¼
+                : this.configuration.GetSection($"{ddl}Settings:ExtensionSettings:{this.cmbExtension.SelectedValue}");
+
+            this.errorPrd.Clear();
+            this.txtKey.Text = section["KEY"];
+            this.txtIV.Text = section["IV"];
+        }
+
         private List<string> getComboboxSource()
         {
             List<string> list;
             list = this.configuration.GetSection("AppSettings").GetSection("Algorithm").GetChildren().Select(x => x.Value).ToList<string>();
-            list.Insert(0, "½Ğ¿ï¾Ü...");
+            list.Insert(0, "è«‹é¸æ“‡...");
             return list;
         }
 
@@ -112,12 +159,12 @@ namespace Common.SecurityTool
             if(this.txtKey.Text.Length != keyLenth)
             {
                 flag = false;
-                this.alertErrorMsg($"¥[±Kª÷Æ_KEY¡A¶·¬° {keyLenth} ­Ó¦r¤¸¡I", this.txtKey);
+                this.alertErrorMsg($"åŠ å¯†é‡‘é‘°KEYï¼Œé ˆç‚º {keyLenth} å€‹å­—å…ƒï¼", this.txtKey);
             }
             if(this.txtIV.Text.Length > 0 && this.txtIV.Text.Length != ivLenth)
             {
                 flag = false;
-                this.alertErrorMsg($"¥[±Kª÷Æ_IV¡A¶·¬° {ivLenth} ­Ó¦r¤¸¡I", this.txtIV);
+                this.alertErrorMsg($"åŠ å¯†é‡‘é‘°IVï¼Œé ˆç‚º {ivLenth} å€‹å­—å…ƒï¼", this.txtIV);
             }
             return flag;
         }
@@ -127,17 +174,17 @@ namespace Common.SecurityTool
         {
             if(control != null)
                 this.errorPrd.SetError(control, msg);
-            MessageBox.Show(this, msg, "Warning¡I", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, msg, "Warningï¼", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         private void alertErrorMsg(string msg, Control control = null)
         {
             if(control != null)
                 this.errorPrd.SetError(control, msg);
-            MessageBox.Show(this, msg, "Warning¡I", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, msg, "Warningï¼", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         private void alertMsg(string msg)
         {
-            MessageBox.Show(this, msg, "Informat¡I", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, msg, "Informatï¼", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }
