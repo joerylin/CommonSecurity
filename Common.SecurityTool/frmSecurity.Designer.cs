@@ -46,6 +46,7 @@ namespace Common.SecurityTool
             cmbAlgorithm = new ComboBox();
             errorPrd = new ErrorProvider(components);
             lblMsg = new Label();
+            cmbExtension = new ComboBox();
             ((System.ComponentModel.ISupportInitialize)errorPrd).BeginInit();
             SuspendLayout();
             // 
@@ -165,12 +166,24 @@ namespace Common.SecurityTool
             lblMsg.Name = "lblMsg";
             lblMsg.Size = new Size(0, 19);
             lblMsg.TabIndex = 12;
-            // 
+            //
+            // cmbExtension
+            //
+            cmbExtension.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbExtension.FormattingEnabled = true;
+            cmbExtension.Location = new Point(395, 163);
+            cmbExtension.Name = "cmbExtension";
+            cmbExtension.Size = new Size(287, 27);
+            cmbExtension.TabIndex = 13;
+            cmbExtension.Visible = false;
+            cmbExtension.SelectedIndexChanged += cmbExtension_SelectedIndexChanged;
+            //
             // frmSecurity
             // 
             AutoScaleDimensions = new SizeF(9F, 19F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(782, 466);
+            Controls.Add(cmbExtension);
             Controls.Add(lblMsg);
             Controls.Add(cmbAlgorithm);
             Controls.Add(label5);
@@ -211,5 +224,6 @@ namespace Common.SecurityTool
         private ComboBox cmbAlgorithm;
         private ErrorProvider errorPrd;
         private Label lblMsg;
+        private ComboBox cmbExtension;
     }
 }

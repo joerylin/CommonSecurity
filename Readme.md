@@ -18,11 +18,27 @@
 {
     "DESSettings": { //加密金鑰KEY(8個字元) ，初始化向量IV(8個字元)
         "KEY": "12345678",
-        "IV": "87654321"
+        "IV": "87654321",
+        "ExtensionSettings": { //選填：額外的 KEY、IV 組合
+            "Ext01": {
+                "KEY": "ABCDEFGH",
+                "IV": "HGFEDCBA"
+            },
+            "Ext02": {
+                "KEY": "11223344",
+                "IV": "44332211"
+            }
+        }
     },
     "AESSettings": { //加密金鑰KEY(32個字元) ，初始化向量IV(16個字元)
         "KEY": "123456789012345678901234567890AB",
-        "IV": "1234567890ABCDEF"
+        "IV": "1234567890ABCDEF",
+        "ExtensionSettings": { //選填：額外的 KEY、IV 組合
+            "Ext01": {
+                "KEY": "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456",
+                "IV": "ABCDEFGHIJKLMNOP"
+            }
+        }
     },
     "AppSettings": {
         "Algorithm":  [ "Base64", "MD5", "DES", "AES" ] 
@@ -32,5 +48,13 @@
 
 #####  說明：
 - DESSettings 、AESSettings：需要設定 Key、IV，請自行修改
+    - ExtensionSettings（選填）：額外的 KEY、IV 組合，名稱（如 Ext01、Ext02）會顯示在演算法右邊的下拉選單，選擇後帶入對應的 KEY、IV；選「請選擇...」回到預設值。沒有設定時，下拉選單不顯示
+    - KEY、IV 長度規則與上方相同（DES：8/8 個字元；AES：32/16 個字元）
 -  AppSettings：
     - Algorithm ：提供Winform 下拉演算法的種類，目前支援4種類型
+
+#### Release 版本
+| 版本 | 日期 | 異動描述 |
+|------|------|----------|
+| v1.0.0 | 2024-06-11 | 初版：支援 Base64、MD5、DES、AES 編碼及加/解密，提供 Winform 小工具 |
+| v1.1.0 | 2026-12-02 | 小工具新增「擴充設定」下拉選單：DESSettings、AESSettings 可加入 `ExtensionSettings`（如 Ext01、Ext02，各自設定 KEY、IV），選擇後帶入對應的 KEY、IV；選「請選擇...」回到預設值；沒有設定 `ExtensionSettings` 時下拉選單隱藏 |
